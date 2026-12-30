@@ -8,10 +8,10 @@ the deployed files with a service worker. It runs locally on Node.js 22 or later
 
 ## Set up an app
 
-Install it from GitHub in your project, then run the CLI:
+Install it in your project, then run the CLI:
 
 ```sh
-npm install --save-dev github:OscarLawrence/pwa-setup
+npm install --save-dev pwa-setup
 npx pwa-setup setup \
   --dir dist --name "Field notes" --short-name "Notes" \
   --icon artwork/mark.svg --color '#143d44'

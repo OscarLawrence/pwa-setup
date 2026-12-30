@@ -10,7 +10,7 @@
   "bugs": "https://github.com/OscarLawrence/pwa-setup/issues",
   "repository": { "type": "git", "url": "git+https://github.com/OscarLawrence/pwa-setup.git" },
   "engines": { "node": ">=22" },
-  "bin": { "pwa-setup": "./bin/pwa-setup.js" },
+  "bin": { "pwa-setup": "bin/pwa-setup.js" },
   "exports": {
     "./install": "./browser/install-button.js",
     "./install.css": "./browser/install.css"
