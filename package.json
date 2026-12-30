@@ -1,0 +1,25 @@
+{
+  "name": "pwa-setup",
+  "version": "0.1.0",
+  "description": "Set up installable, offline web apps from a static build",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "bin": { "pwa-setup": "./bin/pwa-setup.js" },
+  "exports": {
+    "./install": "./browser/install-button.js",
+    "./install.css": "./browser/install.css"
+  },
+  "files": ["bin", "lib", "browser"],
+  "scripts": {
+    "test": "node --test test/setup.test.js",
+    "test:browser": "node --test test/browser.test.js"
+  },
+  "dependencies": {
+    "parse5": "8.0.1",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

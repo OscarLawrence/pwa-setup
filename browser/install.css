@@ -1,0 +1,50 @@
+app-install[hidden] {
+  display: none !important;
+}
+
+app-install > button,
+app-install > dialog > button {
+  min-block-size: 3rem;
+  min-inline-size: 3rem;
+  padding: .5em 1em;
+  border: 1px solid GrayText;
+  border-radius: .5em;
+  color: ButtonText;
+  background: ButtonFace;
+  font: inherit;
+  cursor: pointer;
+}
+
+app-install button:focus-visible {
+  outline: 3px solid Highlight;
+  outline-offset: 3px;
+}
+
+app-install > dialog {
+  box-sizing: border-box;
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 1.25rem;
+  border: 1px solid GrayText;
+  border-radius: .75rem;
+  color: CanvasText;
+  background: Canvas;
+  overflow-wrap: anywhere;
+}
+
+app-install > dialog h2 {
+  margin: 0;
+  font-size: 1.25em;
+}
+
+app-install > dialog ol {
+  padding-inline-start: 1.5em;
+}
+
+app-install > dialog li + li {
+  margin-block-start: .5em;
+}
+
+app-install > dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
