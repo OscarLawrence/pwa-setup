@@ -117,3 +117,44 @@ test("uses real HTML nodes and preserves an authored button and metadata", () =>
   assert.equal(result.match(/rel="apple-touch-icon"/g).length, 1);
   assert.match(result, /const text = "<\/head><body>";/);
 });
+
+test("skips hosting configuration that providers do not serve", async (t) => {
+  const { site, run, read } = await fixture(t);
+  await mkdir(join(site, "docs"));
+  await writeFile(join(site, "_redirects"), "/* /index.html 200");
+  await writeFile(join(site, "_headers"), "/*");
+  await writeFile(join(site, "docs", "_headers"), "public");
+  await run();
+  const worker = await read("pwa-sw.js");
+  assert.doesNotMatch(worker, /"\.\/_(redirects|headers)"/);
+  assert.match(worker, /"\.\/docs\/_headers"/);
+});
+
+test("keeps a byte order mark and CRLF line endings, and refuses other encodings", async (t) => {
+  const { site, run, read } = await fixture(t);
+  const source = "\uFEFF<!doctype html>\r\n<html>\r\n<head>\r\n<title>Ü</title></head>\r\n<body>\r\n<p>x</p></body></html>";
+  await writeFile(join(site, "index.html"), source);
+  await run();
+  const html = await read("index.html");
+  assert.ok(html.startsWith("\uFEFF<!doctype html>\r\n"));
+  assert.match(html, /<title>Ü<\/title>\n<!-- pwa-setup:head:start -->/);
+  assert.match(html, /<body>\n<!-- pwa-setup:body:start -->/);
+  await run();
+  assert.equal(await read("index.html"), html);
+  const latin = Buffer.from("<html><head></head><body>\xfc</body></html>", "latin1");
+  await writeFile(join(site, "index.html"), latin);
+  await assert.rejects(run(), /must use UTF-8/);
+  assert.deepEqual(await readFile(join(site, "index.html")), latin);
+});
+
+test("explains a leftover lock and leaves it in place", async (t) => {
+  const { site, run } = await fixture(t);
+  await mkdir(join(site, ".pwa-setup.lock"));
+  await assert.rejects(run(), /one was interrupted/);
+  assert.ok((await readdir(site)).includes(".pwa-setup.lock"));
+});
+
+test("prints the package version", async () => {
+  const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal((await exec(process.execPath, [cli, "--version"])).stdout.trim(), version);
+});

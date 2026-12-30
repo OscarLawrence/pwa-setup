@@ -22,6 +22,7 @@ test("an installable subfolder starts offline and keeps the open tab on its curr
   const site = join(temp, "site");
   t.after(() => rm(temp, { recursive: true, force: true }));
   await cp(new URL("../examples/plain/site/", import.meta.url), site, { recursive: true });
+  await writeFile(join(site, "about.html"), "<!doctype html><title>About</title><h1>About</h1>");
   const options = { dir: site, icon, name: "Field notes", shortName: "Notes", color: "#ffffff", exclude: [] };
   await setup(options);
 
@@ -31,7 +32,13 @@ test("an installable subfolder starts offline and keeps the open tab on its curr
       response.writeHead(404).end();
       return;
     }
-    const path = join(site, pathname.slice("/notes/".length) || "index.html");
+    // Match hosts that redirect HTML files to clean URLs.
+    if (pathname.endsWith(".html")) {
+      response.writeHead(308, { Location: pathname.replace(/(index)?\.html$/, "") }).end();
+      return;
+    }
+    const name = pathname.slice("/notes/".length) || "index.html";
+    const path = join(site, extname(name) ? name : `${name}.html`);
     try {
       const bytes = await readFile(path);
       response.writeHead(200, {
@@ -75,6 +82,9 @@ test("an installable subfolder starts offline and keeps the open tab on its curr
   await page.reload();
   await page.getByRole("heading", { name: "Field notes" }).waitFor();
   await page.getByRole("button", { name: "Install app" }).waitFor();
+  await page.goto(new URL("about.html", url).href);
+  await page.getByRole("heading", { name: "About" }).waitFor();
+  await page.goto(url);
   await context.setOffline(false);
 
   const entry = join(site, "index.html");

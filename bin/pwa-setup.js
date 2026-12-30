@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { setup } from "../lib/setup.js";
 
@@ -11,6 +12,7 @@ Options
   --exclude <path>     Skip a file or directory in the offline shell (repeatable)
   --manual-button      Load the component without inserting a button into the body
   --dry-run            Check integration and calculate cache size without writing
+  --version            Show the version
   --help               Show usage
 `;
 
@@ -28,10 +30,12 @@ function argumentsFor(argv) {
       exclude: { type: "string", multiple: true, default: [] },
       "manual-button": { type: "boolean" },
       "dry-run": { type: "boolean" },
+      version: { type: "boolean", short: "v" },
       help: { type: "boolean", short: "h" },
     },
   });
-  if (values.help || argv.length === 0) return;
+  if (values.help || argv.length === 0) return {};
+  if (values.version) return { version: true };
   if (positionals.length !== 1 || positionals[0] !== "setup" ||
     !values.dir?.trim() || !values.name?.trim() || !values.icon?.trim()) {
     throw new Error("Use setup with --dir, --name, and --icon. See --help.");
@@ -41,7 +45,7 @@ function argumentsFor(argv) {
   if (exclude.some((path) => !path || path.split("/").some(
     (part) => !part || part === "." || part === ".." || part.includes("\\"),
   ))) throw new Error("Use relative deploy paths for --exclude.");
-  return {
+  return { setup: {
     dir: values.dir,
     icon: values.icon,
     name: values.name.trim(),
@@ -51,12 +55,15 @@ function argumentsFor(argv) {
     exclude,
     manualButton: values["manual-button"],
     dryRun: values["dry-run"],
-  };
+  } };
 }
 
 try {
-  const options = argumentsFor(process.argv.slice(2));
-  if (!options) console.log(usage);
+  const { version, setup: options } = argumentsFor(process.argv.slice(2));
+  if (version) {
+    const metadata = await readFile(new URL("../package.json", import.meta.url), "utf8");
+    console.log(JSON.parse(metadata).version);
+  } else if (!options) console.log(usage);
   else {
     const { root, count, size } = await setup(options);
     console.log(`${options.dryRun ? "Would set up" : "Set up"} ${root}`);

@@ -1,15 +1,18 @@
 # PWA Setup
 
+[![CI](https://github.com/OscarLawrence/pwa-setup/actions/workflows/ci.yml/badge.svg)](https://github.com/OscarLawrence/pwa-setup/actions/workflows/ci.yml)
+
 Turn a static web build into an installable, offline-capable app. PWA Setup generates icons
 and a web manifest, integrates a reusable install button into the HTML, and precaches
 the deployed files with a service worker. It runs locally on Node.js 22 or later.
 
 ## Set up an app
 
-Install this repository locally with `npm install` and use the CLI from your checkout:
+Install it from GitHub in your project, then run the CLI:
 
 ```sh
-node /path/to/pwa-setup/bin/pwa-setup.js setup \
+npm install --save-dev github:OscarLawrence/pwa-setup
+npx pwa-setup setup \
   --dir dist --name "Field notes" --short-name "Notes" \
   --icon artwork/mark.svg --color '#143d44'
 ```
@@ -61,7 +64,8 @@ The worker precaches the deployed static files, including the generated HTML, ic
 and scripts. It checks the bytes against the build’s integrity digests before taking
 control. Deploy the build together and serve the files unchanged. Byte-changing HTML
 or CSS post-processing must happen before setup. Use `--exclude <relative-path>`
-for large or optional assets. Hidden files, source maps, and `node_modules` are skipped.
+for large or optional assets. Hidden files, source maps, `node_modules`, and common
+root hosting configuration such as `_headers` and `_redirects` are skipped.
 The offline shell is limited to 64 MiB.
 
 A complete update waits for the browser to close all tabs using the previous version.
@@ -71,6 +75,23 @@ the network, including APIs, form submissions, and deep links with no correspond
 cached file. The CLI integrates one root `index.html`; Vite apps should use the root
 entry or hash routing for offline navigation. Existing custom workers, server-rendered
 apps, and apps needing offline API data require their own integration.
+
+## Hosting
+
+- Every precached file must be reachable at its path. A missing or altered file stops the
+  worker from installing, and the page keeps working online. Exclude files your host
+  does not serve. Same-origin redirects to clean URLs, such as `/about.html` to `/about`,
+  are supported.
+- Serve `pwa-sw.js` and `index.html` with `Cache-Control: no-cache`. Avoid host features
+  that rewrite files, such as HTML minification or script injection.
+- For GitHub Pages published from a branch, add an empty `.nojekyll` file to the published
+  root. Jekyll otherwise leaves out the `_pwa` folder.
+- With a Content Security Policy, allow `'self'` for scripts, styles, images, the manifest,
+  workers and connections. No inline code is added.
+- If setup is interrupted, rebuild the deploy folder and run it again.
+- To retire the worker, keep serving a `pwa-sw.js` that calls
+  `self.registration.unregister()`. Browsers can keep using the old worker if
+  you only delete the file.
 
 ## Development
 

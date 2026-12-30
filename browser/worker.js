@@ -8,17 +8,27 @@ const entries = new Map(
   files.map(([path, integrity]) => [new URL(path, scope).href, integrity]),
 );
 
+async function download([url, integrity]) {
+  // Some hosts redirect HTML files to clean URLs. Integrity still checks the final bytes.
+  const response = await fetch(url, {
+    integrity,
+    mode: "same-origin",
+    cache: "reload",
+    credentials: "same-origin",
+  });
+  if (!response.ok) throw new Error(`Could not precache ${url}: HTTP ${response.status}.`);
+  if (!response.redirected) return [url, response];
+  // Browsers reject a redirected response for navigation, so store a plain copy.
+  const { status, statusText, headers } = response;
+  return [url, new Response(await response.blob(), { status, statusText, headers })];
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    const requests = [...entries].map(([url, integrity]) => new Request(url, {
-      integrity,
-      cache: "reload",
-      credentials: "same-origin",
-      redirect: "error",
-    }));
     try {
-      await cache.addAll(requests);
+      const responses = await Promise.all([...entries].map(download));
+      await Promise.all(responses.map(([url, response]) => cache.put(url, response)));
     } catch (error) {
       await caches.delete(cacheName);
       throw error;

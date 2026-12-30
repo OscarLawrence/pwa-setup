@@ -1,4 +1,4 @@
-// Shared with the Blood web kit. Load this module once, early in the page.
+// Load this module early in the page, before the browser offers installation.
 const displayMode = matchMedia(
   "(display-mode: standalone), (display-mode: window-controls-overlay)",
 );
@@ -147,4 +147,5 @@ class AppInstall extends HTMLElement {
   };
 }
 
-customElements.define("app-install", AppInstall);
+// A page can bundle its own copy alongside the generated one.
+if (!customElements.get("app-install")) customElements.define("app-install", AppInstall);

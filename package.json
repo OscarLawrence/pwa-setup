@@ -4,6 +4,11 @@
   "description": "Set up installable, offline web apps from a static build",
   "type": "module",
   "license": "MIT",
+  "author": "Vincent Schmitt",
+  "keywords": ["pwa", "service-worker", "offline", "web-app-manifest", "install", "cli"],
+  "homepage": "https://github.com/OscarLawrence/pwa-setup#readme",
+  "bugs": "https://github.com/OscarLawrence/pwa-setup/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/OscarLawrence/pwa-setup.git" },
   "engines": { "node": ">=22" },
   "bin": { "pwa-setup": "./bin/pwa-setup.js" },
   "exports": {
@@ -16,7 +21,7 @@
     "test:browser": "node --test test/browser.test.js"
   },
   "dependencies": {
-    "parse5": "8.0.1",
+    "parse5": "8.1.1",
     "sharp": "0.35.6"
   },
   "devDependencies": {
